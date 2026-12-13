@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type {
+  DepartmentTone,
   EmploymentType,
   Job,
   JobListingsFilter,
@@ -92,4 +93,21 @@ export function uniqueDepartments(jobs: Job[]): string[] {
   return Array.from(
     new Set(jobs.map((job) => job.department).filter(Boolean) as string[]),
   ).sort();
+}
+
+const TONES: DepartmentTone[] = ["blue", "pink", "green", "indigo", "orange"];
+
+export function departmentTone(department?: string): DepartmentTone {
+  if (!department) return "green";
+  let hash = 0;
+  for (let i = 0; i < department.length; i += 1) {
+    hash = (hash + department.charCodeAt(i) * (i + 1)) % TONES.length;
+  }
+  return TONES[hash] ?? "green";
+}
+
+export function shortDescription(description: string, max = 110): string {
+  const cleaned = description.replace(/\s+/g, " ").trim();
+  if (cleaned.length <= max) return cleaned;
+  return `${cleaned.slice(0, max).trimEnd()}…`;
 }

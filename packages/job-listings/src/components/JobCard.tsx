@@ -1,77 +1,92 @@
+import { Clock3, MapPin } from "lucide-react";
 import type { Job } from "../types";
 import {
-  formatDate,
+  cn,
+  departmentTone,
   formatEmploymentType,
   formatWorkplaceType,
+  shortDescription,
 } from "../lib/utils";
 import { Badge } from "./ui/badge";
-import { Button } from "./ui/button";
 
 export interface JobCardProps {
   job: Job;
   onSelect?: (job: Job) => void;
-  viewDetailsLabel?: string;
+  applyLabel?: string;
+  remoteLabel?: string;
+  className?: string;
 }
 
 export function JobCard({
   job,
   onSelect,
-  viewDetailsLabel = "View role",
+  applyLabel = "Apply",
+  remoteLabel = "Remote",
+  className,
 }: JobCardProps) {
+  const locationLabel =
+    job.workplaceType === "remote"
+      ? remoteLabel
+      : `${job.location} · ${formatWorkplaceType(job.workplaceType)}`;
+
+  const handleActivate = () => onSelect?.(job);
+  const applyHref = job.applyUrl || (job.applyEmail ? `mailto:${job.applyEmail}` : undefined);
+
   return (
     <article
-      className="jl-card jl-card-interactive"
-      onClick={() => onSelect?.(job)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect?.(job);
-        }
-      }}
+      className={cn("jl-job-row", className)}
       role={onSelect ? "button" : undefined}
       tabIndex={onSelect ? 0 : undefined}
+      onClick={handleActivate}
+      onKeyDown={(event) => {
+        if (!onSelect) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleActivate();
+        }
+      }}
     >
-      <div className="jl-stack" style={{ gap: "0.75rem" }}>
-        <div className="jl-toolbar">
-          <div>
-            <h3>{job.title}</h3>
-            <p className="jl-meta">
-              {job.company}
-              {job.department ? ` · ${job.department}` : ""}
-            </p>
-          </div>
-          {job.postedAt ? (
-            <span className="jl-meta">{formatDate(job.postedAt)}</span>
+      <div className="jl-job-row-main">
+        <div className="jl-job-row-heading">
+          <h3 className="jl-job-row-title">{job.title}</h3>
+          {job.department ? (
+            <Badge
+              variant="department"
+              tone={departmentTone(job.department)}
+              withDot
+            >
+              {job.department}
+            </Badge>
           ) : null}
         </div>
 
-        <div className="jl-wrap">
-          <Badge variant="primary">{job.location}</Badge>
-          <Badge>{formatEmploymentType(job.employmentType)}</Badge>
-          <Badge variant="muted">{formatWorkplaceType(job.workplaceType)}</Badge>
-          {job.compensation ? <Badge>{job.compensation}</Badge> : null}
+        <p className="jl-job-row-summary">{shortDescription(job.description)}</p>
+
+        <div className="jl-job-row-meta">
+          <span className="jl-job-meta-item">
+            <MapPin aria-hidden="true" />
+            {locationLabel}
+          </span>
+          <span className="jl-job-meta-item">
+            <Clock3 aria-hidden="true" />
+            {formatEmploymentType(job.employmentType)}
+          </span>
         </div>
-
-        <p className="jl-meta" style={{ margin: 0 }}>
-          {job.description.slice(0, 160)}
-          {job.description.length > 160 ? "…" : ""}
-        </p>
-
-        {onSelect ? (
-          <div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={(event) => {
-                event.stopPropagation();
-                onSelect(job);
-              }}
-            >
-              {viewDetailsLabel}
-            </Button>
-          </div>
-        ) : null}
       </div>
+
+      {applyHref ? (
+        <div className="jl-job-row-actions">
+          <a
+            className="jl-btn jl-btn-outline jl-btn-sm"
+            href={applyHref}
+            target={job.applyUrl ? "_blank" : undefined}
+            rel={job.applyUrl ? "noreferrer" : undefined}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {applyLabel}
+          </a>
+        </div>
+      ) : null}
     </article>
   );
 }

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { JobListings, type Job } from "job-listings";
 import { listPublishedJobs } from "../lib/api";
 
+const CAREERS_IMAGE =
+  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80";
+
 export default function CareersPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,30 +30,22 @@ export default function CareersPage() {
   }, []);
 
   return (
-    <div>
-      <section className="demo-hero">
-        <h1>Build with Northwind Labs</h1>
-        <p>
-          A live Cloudflare Workers demo of the{" "}
-          <code>job-listings</code> npm package — public board plus admin CRUD
-          backed by D1.
-        </p>
-      </section>
-
-      {loading ? <div className="demo-loading">Loading openings…</div> : null}
+    <div className="demo-careers">
       {error ? <div className="demo-error">{error}</div> : null}
 
-      {!loading && !error ? (
-        <div className="demo-panel">
-          <JobListings
-            jobs={jobs}
-            labels={{
-              title: "Open roles",
-              subtitle: "Published listings from the Workers + D1 API.",
-            }}
-          />
-        </div>
-      ) : null}
+      <JobListings
+        jobs={jobs}
+        loading={loading}
+        error={null}
+        imageSrc={CAREERS_IMAGE}
+        labels={{
+          eyebrow: "We're hiring!",
+          title: "Join our team",
+          subtitle:
+            "We're a tight-knit group of optimists building hiring tools that feel human — and we're looking for kind, passionate folk to join us.",
+          imageAlt: "Team collaborating around a table",
+        }}
+      />
     </div>
   );
 }

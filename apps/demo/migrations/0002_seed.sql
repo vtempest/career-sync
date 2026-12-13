@@ -7,13 +7,8 @@ INSERT OR IGNORE INTO jobs (
 (
   'job_seed_frontend',
   'Senior Frontend Engineer',
-  'Build polished product experiences with React and design systems. You will own the careers surface, admin workflows, and component library quality.
-
-Responsibilities:
-- Ship accessible UI with TypeScript and modern React
-- Partner with design on shadcn-based component patterns
-- Improve performance and DX across the hiring funnel',
-  'Engineering',
+  'You''ll be responsible for the design and implementation of polished product experiences with React and design systems.',
+  'Design',
   'Remote · Americas',
   'Northwind Labs',
   'full_time',
@@ -33,8 +28,8 @@ Responsibilities:
 (
   'job_seed_platform',
   'Platform Engineer (Workers)',
-  'Own edge APIs on Cloudflare Workers, D1, and observability. Help teams ship reliable hiring infrastructure without managing servers.',
-  'Platform',
+  'You''ll own edge APIs on Cloudflare Workers and D1 — helping teams ship reliable hiring infrastructure without managing servers.',
+  'Software Engineering',
   'San Francisco, CA',
   'Northwind Labs',
   'full_time',
@@ -54,7 +49,7 @@ Responsibilities:
 (
   'job_seed_recruiter',
   'Technical Recruiter',
-  'Source and close engineering talent for a distributed product org. You will run structured interviews and keep candidates moving.',
+  'You''ll source and close engineering talent for a distributed product org — running structured interviews and keeping candidates moving.',
   'People',
   'New York, NY',
   'Northwind Labs',

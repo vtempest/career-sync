@@ -1,113 +1,154 @@
-import { useMemo, useState } from "react";
+import * as React from "react";
 import type { Job, JobListingsFilter, JobListingsLabels } from "../types";
 import { cn, filterJobs } from "../lib/utils";
 import { JobCard } from "./JobCard";
 import { JobDetail } from "./JobDetail";
 import { JobFilters } from "./JobFilters";
+import { EmptyState } from "./EmptyState";
 
 export interface JobListingsProps {
   jobs: Job[];
-  className?: string;
-  labels?: JobListingsLabels;
-  initialFilters?: JobListingsFilter;
+  loading?: boolean;
+  error?: string | null;
+  filters?: JobListingsFilter;
+  onFiltersChange?: (filters: JobListingsFilter) => void;
   selectedJobId?: string | null;
   onSelectJob?: (job: Job | null) => void;
-  onApply?: (job: Job) => void;
+  labels?: JobListingsLabels;
   showFilters?: boolean;
+  imageSrc?: string;
+  className?: string;
 }
+
+const DEFAULT_LABELS: Required<JobListingsLabels> = {
+  eyebrow: "We're hiring!",
+  title: "Join our team",
+  subtitle:
+    "We're a tight-knit group of optimists working on making something amazing together — and we're looking for kind, passionate folk to join us on our journey.",
+  searchPlaceholder: "Search roles, skills, or locations",
+  emptyTitle: "No open roles right now",
+  emptyDescription: "Check back soon or broaden your filters.",
+  applyLabel: "Apply",
+  remoteLabel: "Remote",
+  viewDetailsLabel: "View details",
+  backToListLabel: "Back to openings",
+  imageAlt: "Team collaborating in the office",
+};
 
 export function JobListings({
   jobs,
-  className,
-  labels,
-  initialFilters,
+  loading = false,
+  error = null,
+  filters: controlledFilters,
+  onFiltersChange,
   selectedJobId,
   onSelectJob,
-  onApply,
-  showFilters = true,
+  labels,
+  showFilters = false,
+  imageSrc,
+  className,
 }: JobListingsProps) {
-  const [filters, setFilters] = useState<JobListingsFilter>(
-    initialFilters ?? { employmentType: "all", workplaceType: "all", department: "all" },
-  );
-  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(
+  const mergedLabels = { ...DEFAULT_LABELS, ...labels };
+  const [internalFilters, setInternalFilters] = React.useState<JobListingsFilter>({
+    query: "",
+    employmentType: "all",
+    workplaceType: "all",
+    department: "all",
+  });
+  const [internalSelectedId, setInternalSelectedId] = React.useState<string | null>(
     null,
   );
 
-  const controlled = selectedJobId !== undefined;
-  const activeId = controlled ? selectedJobId : internalSelectedId;
+  const filters = controlledFilters ?? internalFilters;
+  const selectedId =
+    selectedJobId !== undefined ? selectedJobId : internalSelectedId;
 
-  const publishedJobs = useMemo(
-    () => jobs.filter((job) => job.status === "published"),
-    [jobs],
-  );
-  const visibleJobs = useMemo(
-    () => filterJobs(publishedJobs, filters),
-    [publishedJobs, filters],
-  );
-  const selectedJob =
-    visibleJobs.find((job) => job.id === activeId) ??
-    publishedJobs.find((job) => job.id === activeId) ??
-    null;
+  const setFilters = (next: JobListingsFilter) => {
+    if (onFiltersChange) onFiltersChange(next);
+    else setInternalFilters(next);
+  };
 
   const selectJob = (job: Job | null) => {
-    if (!controlled) {
-      setInternalSelectedId(job?.id ?? null);
-    }
-    onSelectJob?.(job);
+    if (onSelectJob) onSelectJob(job);
+    else setInternalSelectedId(job?.id ?? null);
   };
+
+  const visibleJobs = React.useMemo(
+    () => filterJobs(jobs, filters),
+    [jobs, filters],
+  );
+  const selectedJob = visibleJobs.find((job) => job.id === selectedId) ?? null;
 
   return (
     <div className={cn("jl-root", className)}>
-      <div className="jl-stack">
-        <header className="jl-header">
-          <h1>{labels?.title ?? "Open roles"}</h1>
-          <p>
-            {labels?.subtitle ??
-              "Browse published openings and find the next role on your team."}
-          </p>
-        </header>
+      {selectedJob ? (
+        <JobDetail
+          job={selectedJob}
+          onBack={() => selectJob(null)}
+          applyLabel={mergedLabels.applyLabel}
+          backLabel={mergedLabels.backToListLabel}
+          remoteLabel={mergedLabels.remoteLabel}
+        />
+      ) : (
+        <section className="jl-careers">
+          <div className="jl-careers-copy">
+            <p className="jl-eyebrow">{mergedLabels.eyebrow}</p>
+            <h2 className="jl-careers-title">{mergedLabels.title}</h2>
+            <p className="jl-careers-subtitle">{mergedLabels.subtitle}</p>
 
-        {selectedJob ? (
-          <JobDetail
-            job={selectedJob}
-            labels={labels}
-            onBack={() => selectJob(null)}
-            onApply={onApply}
-          />
-        ) : (
-          <>
             {showFilters ? (
-              <JobFilters
-                jobs={publishedJobs}
-                value={filters}
-                onChange={setFilters}
-                labels={labels}
-              />
+              <div className="jl-careers-filters">
+                <JobFilters
+                  jobs={jobs}
+                  value={filters}
+                  onChange={setFilters}
+                  labels={{
+                    searchPlaceholder: mergedLabels.searchPlaceholder,
+                  }}
+                />
+              </div>
             ) : null}
 
-            {visibleJobs.length === 0 ? (
-              <div className="jl-empty">
-                <h3>{labels?.emptyTitle ?? "No matching roles"}</h3>
-                <p>
-                  {labels?.emptyDescription ??
-                    "Try clearing filters or check back soon for new openings."}
-                </p>
+            {error ? <div className="jl-error">{error}</div> : null}
+
+            {loading ? (
+              <div className="jl-job-list" aria-busy="true">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div key={index} className="jl-job-row jl-skeleton-row" />
+                ))}
               </div>
+            ) : visibleJobs.length === 0 ? (
+              <EmptyState
+                title={mergedLabels.emptyTitle}
+                description={mergedLabels.emptyDescription}
+              />
             ) : (
-              <div className="jl-grid jl-grid-2">
+              <div className="jl-job-list">
                 {visibleJobs.map((job) => (
                   <JobCard
                     key={job.id}
                     job={job}
                     onSelect={selectJob}
-                    viewDetailsLabel={labels?.viewDetailsLabel}
+                    applyLabel={mergedLabels.applyLabel}
+                    remoteLabel={mergedLabels.remoteLabel}
                   />
                 ))}
               </div>
             )}
-          </>
-        )}
-      </div>
+          </div>
+
+          {imageSrc ? (
+            <aside className="jl-careers-media" aria-hidden={!mergedLabels.imageAlt}>
+              <img
+                src={imageSrc}
+                alt={mergedLabels.imageAlt}
+                className="jl-careers-image"
+                loading="lazy"
+              />
+            </aside>
+          ) : null}
+        </section>
+      )}
     </div>
   );
 }

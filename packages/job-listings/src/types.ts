@@ -13,6 +13,8 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export type WorkplaceType = (typeof WORKPLACE_TYPES)[number];
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
+export type DepartmentTone = "blue" | "pink" | "green" | "indigo" | "orange";
+
 export interface Job {
   id: string;
   title: string;
@@ -48,6 +50,7 @@ export interface JobListingsFilter {
 }
 
 export interface JobListingsLabels {
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   searchPlaceholder?: string;
@@ -57,6 +60,7 @@ export interface JobListingsLabels {
   remoteLabel?: string;
   viewDetailsLabel?: string;
   backToListLabel?: string;
+  imageAlt?: string;
 }
 
 export interface AdminLabels {

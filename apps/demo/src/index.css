@@ -85,10 +85,14 @@ a {
 }
 
 .demo-main {
-  width: min(1100px, calc(100% - 2rem));
+  width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
   padding: 1.75rem 0 3rem;
   flex: 1;
+}
+
+.demo-careers {
+  animation: rise 520ms ease both;
 }
 
 .demo-hero {

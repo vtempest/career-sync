@@ -1,5 +1,8 @@
-import type { Job, JobListingsLabels } from "../types";
+import { ArrowLeft, Clock3, MapPin } from "lucide-react";
+import type { Job } from "../types";
 import {
+  cn,
+  departmentTone,
   formatDate,
   formatEmploymentType,
   formatWorkplaceType,
@@ -9,89 +12,100 @@ import { Button } from "./ui/button";
 
 export interface JobDetailProps {
   job: Job;
-  labels?: JobListingsLabels;
   onBack?: () => void;
-  onApply?: (job: Job) => void;
+  applyLabel?: string;
+  backLabel?: string;
+  remoteLabel?: string;
+  className?: string;
 }
 
-export function JobDetail({ job, labels, onBack, onApply }: JobDetailProps) {
-  const applyHref =
-    job.applyUrl ||
-    (job.applyEmail
-      ? `mailto:${job.applyEmail}?subject=${encodeURIComponent(`Application: ${job.title}`)}`
-      : undefined);
+export function JobDetail({
+  job,
+  onBack,
+  applyLabel = "Apply now",
+  backLabel = "Back to openings",
+  remoteLabel = "Remote",
+  className,
+}: JobDetailProps) {
+  const applyHref = job.applyUrl || (job.applyEmail ? `mailto:${job.applyEmail}` : undefined);
+  const locationLabel =
+    job.workplaceType === "remote"
+      ? remoteLabel
+      : `${job.location} · ${formatWorkplaceType(job.workplaceType)}`;
 
   return (
-    <div className="jl-detail jl-stack">
+    <article className={cn("jl-detail", className)}>
       {onBack ? (
-        <div>
-          <Button variant="ghost" size="sm" onClick={onBack}>
-            ← {labels?.backToListLabel ?? "Back to listings"}
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" onClick={onBack} className="jl-back">
+          <ArrowLeft />
+          {backLabel}
+        </Button>
       ) : null}
 
-      <div className="jl-card jl-stack">
-        <div className="jl-toolbar">
-          <div>
-            <h2>{job.title}</h2>
-            <p className="jl-meta">
-              {job.company}
-              {job.department ? ` · ${job.department}` : ""}
-            </p>
-          </div>
-          {applyHref || onApply ? (
-            <Button
-              onClick={() => {
-                onApply?.(job);
-                if (applyHref) {
-                  window.open(applyHref, "_blank", "noopener,noreferrer");
-                }
-              }}
+      <div className="jl-detail-header">
+        <div className="jl-detail-heading">
+          <h2 className="jl-detail-title">{job.title}</h2>
+          {job.department ? (
+            <Badge
+              variant="department"
+              tone={departmentTone(job.department)}
+              withDot
             >
-              {labels?.applyLabel ?? "Apply"}
-            </Button>
-          ) : null}
-        </div>
-
-        <div className="jl-wrap">
-          <Badge variant="primary">{job.location}</Badge>
-          <Badge>{formatEmploymentType(job.employmentType)}</Badge>
-          <Badge variant="muted">{formatWorkplaceType(job.workplaceType)}</Badge>
-          {job.compensation ? <Badge>{job.compensation}</Badge> : null}
-          {job.openings ? (
-            <Badge>
-              {job.openings} {job.openings === 1 ? "opening" : "openings"}
+              {job.department}
             </Badge>
           ) : null}
         </div>
+        <p className="jl-detail-company">{job.company}</p>
+      </div>
 
-        <div className="jl-meta">
-          {job.postedAt ? `Posted ${formatDate(job.postedAt)}` : null}
-          {job.closesAt ? ` · Closes ${formatDate(job.closesAt)}` : null}
-        </div>
-
-        {(job.skills?.length || job.tags?.length) ? (
-          <div className="jl-wrap">
-            {(job.skills ?? []).map((skill) => (
-              <Badge key={`skill-${skill}`} variant="muted">
-                {skill}
-              </Badge>
-            ))}
-            {(job.tags ?? []).map((tag) => (
-              <Badge key={`tag-${tag}`}>{tag}</Badge>
-            ))}
-          </div>
+      <div className="jl-job-row-meta">
+        <span className="jl-job-meta-item">
+          <MapPin aria-hidden="true" />
+          {locationLabel}
+        </span>
+        <span className="jl-job-meta-item">
+          <Clock3 aria-hidden="true" />
+          {formatEmploymentType(job.employmentType)}
+        </span>
+        {job.compensation ? (
+          <span className="jl-job-meta-item">{job.compensation}</span>
         ) : null}
-
-        <div className="jl-detail-body">{job.description}</div>
-
-        {!applyHref && !onApply ? (
-          <p className="jl-meta" style={{ margin: 0 }}>
-            Application details are not configured for this role yet.
-          </p>
+        {job.postedAt ? (
+          <span className="jl-job-meta-item">Posted {formatDate(job.postedAt)}</span>
         ) : null}
       </div>
-    </div>
+
+      {job.skills?.length || job.tags?.length ? (
+        <div className="jl-chip-row">
+          {job.skills?.map((skill) => (
+            <Badge key={skill} variant="muted">
+              {skill}
+            </Badge>
+          ))}
+          {job.tags?.map((tag) => (
+            <Badge key={tag}>{tag}</Badge>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="jl-detail-body">
+        {job.description.split(/\n{2,}/).map((paragraph, index) => (
+          <p key={`${job.id}-p-${index}`}>{paragraph}</p>
+        ))}
+      </div>
+
+      {applyHref ? (
+        <div className="jl-detail-actions">
+          <a
+            className="jl-btn jl-btn-primary"
+            href={applyHref}
+            target={job.applyUrl ? "_blank" : undefined}
+            rel={job.applyUrl ? "noreferrer" : undefined}
+          >
+            {applyLabel}
+          </a>
+        </div>
+      ) : null}
+    </article>
   );
 }

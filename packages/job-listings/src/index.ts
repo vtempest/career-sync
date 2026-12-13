@@ -1,5 +1,6 @@
 export type {
   AdminLabels,
+  DepartmentTone,
   EmploymentType,
   Job,
   JobInput,
@@ -45,9 +46,11 @@ export { Select } from "./components/ui/select";
 
 export {
   cn,
+  departmentTone,
   filterJobs,
   formatDate,
   formatEmploymentType,
   formatWorkplaceType,
+  shortDescription,
   uniqueDepartments,
 } from "./lib/utils";
