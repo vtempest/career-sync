@@ -1,55 +1,59 @@
-# Career Sync
+# job-listings
 
-A comprehensive, open-source career page solution that enables organizations to easily integrate a fully-featured job portal into their React or Next.js websites.
+Generic React job listings package with a shadcn-inspired UI, admin panel, and a Cloudflare Workers demo.
 
-## Overview
+## Packages
 
-This project provides a complete career management system consisting of:
+| Path | Description |
+| --- | --- |
+| `packages/job-listings` | Publishable npm package (`job-listings`) |
+| `apps/demo` | Cloudflare Workers + D1 demo (public board + admin) |
 
-- **React Library**: A plug-and-play component library for displaying job listings on any React/Next.js website
-- **Admin Panel**: A comprehensive dashboard for managing job postings, applications, and career content
-- **Backend API**: A self-hostable Node.js/Express server with MongoDB for data persistence
+## Features
 
-## Key Features
+- Drop-in `JobListings` board with search, filters, and detail view
+- `AdminPanel` for create / edit / publish / delete
+- Self-contained CSS variables (no Tailwind required in consumers)
+- Workers demo API on Hono + D1
 
-### For Organizations
-- **Easy Integration**: Drop-in React components that work with any existing React/Next.js site
-- **Self-Hosted**: Complete control over your data by hosting the backend on your own servers
-- **Admin Dashboard**: Intuitive interface for HR teams to manage job postings
-- **Job Management**: Create, edit, delete, publish, and hide job postings
-- **Customizable**: Flexible styling and configuration options to match your brand
+## Quick start
 
-### For Developers
-- **TypeScript**: Full TypeScript support for both frontend and backend
-- **Modern Stack**: Built with React, Node.js, Express, and MongoDB
-- **Open Source**: MIT licensed for maximum flexibility
-- **Component Library**: Reusable, well-documented React components
+```bash
+npm install
+npm run build:package
+npm run db:migrate:local -w job-listings-demo
+npm run dev
+```
 
-## Tech Stack
+Open `http://127.0.0.1:5173`:
 
-- **Frontend**: React, TypeScript
-- **Backend**: Node.js, Express.js, TypeScript
-- **Database**: MongoDB
-- **Package Management**: npm/yarn
+- `/` — public careers board
+- `/admin` — admin panel (token: `demo-admin`)
 
-## Getting Started
+## Install the package
 
-1. **Backend Setup**: Deploy the Express.js backend to your preferred hosting platform
-2. **Database**: Configure your MongoDB connection
-3. **Frontend Integration**: Install the React library and integrate career components into your website
-4. **Admin Panel**: Access the admin dashboard to start managing job postings
+```bash
+npm install job-listings
+```
 
-## Use Cases
+```tsx
+import { JobListings, AdminPanel } from "job-listings";
+import "job-listings/styles.css";
+```
 
-- Corporate websites needing a career section
-- Startups wanting to quickly add job listings
-- HR teams requiring an easy-to-use job management system
-- Organizations prioritizing data privacy and control
+See [`packages/job-listings/README.md`](packages/job-listings/README.md) for API details.
 
-## Contributing
+## Deploy the demo
 
-We welcome contributions! This is an open-source project aimed at making career page management accessible to all organizations.
+```bash
+cd apps/demo
+npx wrangler d1 create job-listings --update-config --binding DB
+npx wrangler d1 migrations apply job-listings --remote
+npm run deploy
+```
+
+For an unauthenticated agent-style deploy, use `npx wrangler deploy --temporary` (claim the account within 60 minutes).
 
 ## License
 
-MIT License - see LICENSE file for details
+MIT
