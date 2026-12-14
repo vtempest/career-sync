@@ -1,0 +1,22 @@
+{
+  "name": "job-listings-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Generic job listings React package with admin panel and Cloudflare Workers demo",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w job-listings && npm run build -w job-listings-demo",
+    "build:package": "npm run build -w job-listings",
+    "dev": "npm run build -w job-listings && npm run dev -w job-listings-demo",
+    "dev:demo": "npm run dev -w job-listings-demo",
+    "deploy:demo": "npm run deploy -w job-listings-demo",
+    "typecheck": "npm run typecheck -w job-listings && npm run typecheck -w job-listings-demo"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
