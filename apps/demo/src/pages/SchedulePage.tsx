@@ -11,6 +11,7 @@ export default function SchedulePage() {
     [],
   );
   const [meetings, setMeetings] = useState<InterviewMeeting[]>([]);
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,6 +27,9 @@ export default function SchedulePage() {
         if (active) {
           setError(err instanceof Error ? err.message : "Failed to load calendar");
         }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -40,17 +44,22 @@ export default function SchedulePage() {
       </section>
       {error ? <div className="demo-error">{error}</div> : null}
       {message ? <div className="demo-success">{message}</div> : null}
+      {loading ? <div className="demo-loading">Loading open slots…</div> : null}
       <div className="demo-panel">
-        <MeetingCalendar
-          mode="choose"
-          availability={availability}
-          meetings={meetings}
-          onBook={async (meeting) => {
-            const saved = await bookMeeting(meeting);
-            setMeetings((prev) => [saved, ...prev]);
-            setMessage(`Booked ${saved.candidateName} — thanks!`);
-          }}
-        />
+        {!loading ? (
+          <MeetingCalendar
+            mode="choose"
+            availability={availability}
+            meetings={meetings}
+            onBook={async (meeting) => {
+              const saved = await bookMeeting(meeting);
+              const slots = await getAvailability();
+              setAvailability(slots);
+              setMeetings((prev) => [saved, ...prev]);
+              setMessage(`Booked ${saved.candidateName} — thanks!`);
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   CalendarAvailabilitySlot,
   InterviewMeeting,
@@ -30,6 +30,14 @@ export function useMeetingCalendar(
   const [availability, setAvailability] = useState(options.availability);
   const [meetings, setMeetings] = useState(options.meetings ?? []);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAvailability(options.availability);
+  }, [options.availability]);
+
+  useEffect(() => {
+    setMeetings(options.meetings ?? []);
+  }, [options.meetings]);
 
   const openSlots = useMemo(
     () =>

@@ -357,7 +357,15 @@ app.post("/api/hiring/meetings", async (c) => {
     createdAt: body.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
-  return c.json({ data: await upsertMeeting(c, meeting) }, 201);
+  const saved = await upsertMeeting(c, meeting);
+  const slots = (await getAvailability(c)) ?? buildDemoAvailability();
+  const nextSlots = slots.map((slot) =>
+    slot.start === saved.slotStart && slot.end === saved.slotEnd
+      ? { ...slot, bookedCount: (slot.bookedCount ?? 0) + 1 }
+      : slot,
+  );
+  await saveAvailability(c, nextSlots);
+  return c.json({ data: saved }, 201);
 });
 
 app.patch("/api/hiring/meetings/:id", async (c) => {
