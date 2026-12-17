@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowLeft, Clock3, MapPin } from "lucide-react";
 import type { Job } from "../types";
 import {
@@ -17,6 +18,8 @@ export interface JobDetailProps {
   backLabel?: string;
   remoteLabel?: string;
   className?: string;
+  /** Optional hiring actions (screening / schedule) shown under Apply. */
+  hiringActions?: ReactNode;
 }
 
 export function JobDetail({
@@ -26,6 +29,7 @@ export function JobDetail({
   backLabel = "Back to openings",
   remoteLabel = "Remote",
   className,
+  hiringActions,
 }: JobDetailProps) {
   const applyHref = job.applyUrl || (job.applyEmail ? `mailto:${job.applyEmail}` : undefined);
   const locationLabel =
@@ -94,16 +98,19 @@ export function JobDetail({
         ))}
       </div>
 
-      {applyHref ? (
-        <div className="jl-detail-actions">
-          <a
-            className="jl-btn jl-btn-primary"
-            href={applyHref}
-            target={job.applyUrl ? "_blank" : undefined}
-            rel={job.applyUrl ? "noreferrer" : undefined}
-          >
-            {applyLabel}
-          </a>
+      {applyHref || hiringActions ? (
+        <div className="jl-detail-actions jl-actions" style={{ justifyContent: "flex-start" }}>
+          {applyHref ? (
+            <a
+              className="jl-btn jl-btn-primary"
+              href={applyHref}
+              target={job.applyUrl ? "_blank" : undefined}
+              rel={job.applyUrl ? "noreferrer" : undefined}
+            >
+              {applyLabel}
+            </a>
+          ) : null}
+          {hiringActions}
         </div>
       ) : null}
     </article>

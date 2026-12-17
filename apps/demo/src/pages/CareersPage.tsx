@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { JobListings, type Job } from "job-listings";
+import { Link } from "react-router";
+import { JobListings, type Job } from "jobs-portal";
 import { listPublishedJobs } from "../lib/api";
 
 const CAREERS_IMAGE =
@@ -32,6 +33,24 @@ export default function CareersPage() {
   return (
     <div className="demo-careers">
       {error ? <div className="demo-error">{error}</div> : null}
+
+      <div className="demo-hiring-banner">
+        <div>
+          <strong>Interview faster</strong>
+          <p>
+            Schedule a call or open a screening room — same Braintrust-style
+            hiring tools recruiters use on the Hiring tab.
+          </p>
+        </div>
+        <div className="demo-hiring-banner-actions">
+          <Link className="demo-link-btn" to="/schedule">
+            Choose a time
+          </Link>
+          <Link className="demo-link-btn demo-link-btn-secondary" to="/hiring">
+            Hiring workspace
+          </Link>
+        </div>
+      </div>
 
       <JobListings
         jobs={jobs}

@@ -1,14 +1,33 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import type {
+  CalendarAvailabilitySlot,
+  InterviewMeeting,
+  ScreeningSession,
+  VideoChatSession,
+} from "jobs-portal";
 import type { Env, JobInput, JobRow } from "./types";
 import { rowToJob } from "./types";
+import {
+  buildDemoAvailability,
+  getAvailability,
+  getScreening,
+  getVideoChat,
+  listMeetings,
+  listScreenings,
+  listVideoChats,
+  saveAvailability,
+  upsertMeeting,
+  upsertScreening,
+  upsertVideoChat,
+} from "./hiring";
 
 const app = new Hono<{ Bindings: Env }>();
 
 app.use("/api/*", cors());
 
 app.get("/api/health", (c) =>
-  c.json({ ok: true, service: "job-listings-demo" }),
+  c.json({ ok: true, service: "jobs-portal-demo" }),
 );
 
 app.get("/api/jobs", async (c) => {
@@ -230,6 +249,130 @@ app.delete("/api/jobs/:id", async (c) => {
   }
 
   return c.json({ ok: true });
+});
+
+/* Hiring API stubs — screening, live video chat, meeting calendar */
+
+app.get("/api/hiring/screenings", async (c) => {
+  if (!isAuthorized(c.req.header("x-admin-token"), c.env.ADMIN_TOKEN)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  return c.json({ data: await listScreenings(c) });
+});
+
+app.get("/api/hiring/screenings/:id", async (c) => {
+  const session = await getScreening(c, c.req.param("id"));
+  if (!session) return c.json({ error: "Screening not found" }, 404);
+  return c.json({ data: session });
+});
+
+app.post("/api/hiring/screenings", async (c) => {
+  if (!isAuthorized(c.req.header("x-admin-token"), c.env.ADMIN_TOKEN)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const body = await c.req.json<ScreeningSession>();
+  if (!body?.id || !body?.candidateName) {
+    return c.json({ error: "id and candidateName are required" }, 400);
+  }
+  return c.json({ data: await upsertScreening(c, body) }, 201);
+});
+
+app.put("/api/hiring/screenings/:id", async (c) => {
+  const body = await c.req.json<ScreeningSession>();
+  const id = c.req.param("id");
+  return c.json({
+    data: await upsertScreening(c, { ...body, id }),
+  });
+});
+
+app.get("/api/hiring/video-chats", async (c) => {
+  if (!isAuthorized(c.req.header("x-admin-token"), c.env.ADMIN_TOKEN)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  return c.json({ data: await listVideoChats(c) });
+});
+
+app.get("/api/hiring/video-chats/:id", async (c) => {
+  const session = await getVideoChat(c, c.req.param("id"));
+  if (!session) return c.json({ error: "Video chat not found" }, 404);
+  return c.json({ data: session });
+});
+
+app.post("/api/hiring/video-chats", async (c) => {
+  if (!isAuthorized(c.req.header("x-admin-token"), c.env.ADMIN_TOKEN)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const body = await c.req.json<VideoChatSession>();
+  if (!body?.id || !body?.title) {
+    return c.json({ error: "id and title are required" }, 400);
+  }
+  return c.json({ data: await upsertVideoChat(c, body) }, 201);
+});
+
+app.put("/api/hiring/video-chats/:id", async (c) => {
+  const body = await c.req.json<VideoChatSession>();
+  const id = c.req.param("id");
+  return c.json({
+    data: await upsertVideoChat(c, { ...body, id }),
+  });
+});
+
+app.get("/api/hiring/availability", async (c) => {
+  const stored = await getAvailability(c);
+  return c.json({ data: stored ?? buildDemoAvailability() });
+});
+
+app.put("/api/hiring/availability", async (c) => {
+  if (!isAuthorized(c.req.header("x-admin-token"), c.env.ADMIN_TOKEN)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const body = await c.req.json<{ slots?: CalendarAvailabilitySlot[] }>();
+  if (!Array.isArray(body.slots)) {
+    return c.json({ error: "slots array is required" }, 400);
+  }
+  return c.json({ data: await saveAvailability(c, body.slots) });
+});
+
+app.get("/api/hiring/meetings", async (c) => {
+  return c.json({ data: await listMeetings(c) });
+});
+
+app.post("/api/hiring/meetings", async (c) => {
+  const body = await c.req.json<InterviewMeeting>();
+  if (!body?.candidateName || !body?.slotStart || !body?.slotEnd) {
+    return c.json(
+      { error: "candidateName, slotStart, and slotEnd are required" },
+      400,
+    );
+  }
+  const meeting: InterviewMeeting = {
+    ...body,
+    id: body.id || crypto.randomUUID(),
+    title: body.title || "Interview",
+    status: body.status || "confirmed",
+    timezone:
+      body.timezone ||
+      Intl.DateTimeFormat().resolvedOptions().timeZone ||
+      "UTC",
+    createdAt: body.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  return c.json({ data: await upsertMeeting(c, meeting) }, 201);
+});
+
+app.patch("/api/hiring/meetings/:id", async (c) => {
+  const meetings = await listMeetings(c);
+  const existing = meetings.find((item) => item.id === c.req.param("id"));
+  if (!existing) return c.json({ error: "Meeting not found" }, 404);
+  const body = await c.req.json<Partial<InterviewMeeting>>();
+  return c.json({
+    data: await upsertMeeting(c, {
+      ...existing,
+      ...body,
+      id: existing.id,
+      updatedAt: new Date().toISOString(),
+    }),
+  });
 });
 
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));

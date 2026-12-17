@@ -681,3 +681,293 @@
   justify-content: space-between;
   gap: 0.75rem;
 }
+
+/* Hiring — screening, live chat, calendar */
+.jl-hiring-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.jl-hiring-header h2 {
+  margin: 0;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+}
+
+.jl-hiring-header p {
+  margin: 0.35rem 0 0;
+  color: var(--jl-muted-foreground);
+}
+
+.jl-hiring-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.jl-hiring-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border: 1px solid var(--jl-border);
+  border-radius: calc(var(--jl-radius) + 4px);
+  background: color-mix(in oklab, var(--jl-muted) 70%, white);
+}
+
+.jl-hiring-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--jl-muted-foreground);
+  border-radius: var(--jl-radius);
+  padding: 0.55rem 0.8rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.jl-hiring-tab svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.jl-hiring-tab-active {
+  background: white;
+  color: var(--jl-foreground);
+  box-shadow: var(--jl-shadow);
+}
+
+.jl-screening-grid,
+.jl-live-grid,
+.jl-calendar-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 960px) {
+  .jl-screening-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+  }
+
+  .jl-calendar-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  }
+}
+
+.jl-calendar-grid-single {
+  grid-template-columns: 1fr;
+}
+
+.jl-video-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--jl-radius) + 6px);
+  border: 1px solid var(--jl-border);
+  background:
+    radial-gradient(circle at 30% 20%, oklch(0.35 0.04 200), transparent 45%),
+    linear-gradient(160deg, oklch(0.22 0.03 220), oklch(0.16 0.02 250));
+  min-height: 16rem;
+  aspect-ratio: 16 / 10;
+}
+
+.jl-video-el {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jl-video-mirror {
+  transform: scaleX(-1);
+}
+
+.jl-video-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 16rem;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.jl-video-label {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: oklch(0.15 0.02 250 / 0.72);
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.jl-media-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.jl-live-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 800px) {
+  .jl-live-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.jl-live-remote {
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.jl-live-remote-connected {
+  border-color: color-mix(in oklab, var(--jl-primary) 55%, var(--jl-border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--jl-primary) 18%, transparent);
+}
+
+.jl-live-controls {
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.jl-question-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.jl-question-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 0;
+  background: var(--jl-border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.jl-question-dot-active {
+  background: var(--jl-primary);
+  transform: scale(1.15);
+}
+
+.jl-score-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.jl-score-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--jl-border);
+  background: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.jl-score-btn-active {
+  background: var(--jl-primary);
+  border-color: var(--jl-primary);
+  color: var(--jl-primary-foreground);
+}
+
+.jl-slot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.jl-slot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--jl-border);
+  background: white;
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jl-slot-btn svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.jl-slot-btn-active {
+  background: color-mix(in oklab, var(--jl-primary) 12%, white);
+  border-color: color-mix(in oklab, var(--jl-primary) 40%, var(--jl-border));
+  color: var(--jl-primary);
+}
+
+.jl-avail-row,
+.jl-meeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid var(--jl-border);
+}
+
+.jl-avail-row:first-child,
+.jl-meeting-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.jl-screening-scheduled,
+.jl-video-waiting {
+  background: oklch(0.95 0.04 95);
+  color: oklch(0.45 0.08 75);
+}
+
+.jl-screening-in_progress,
+.jl-video-live {
+  background: color-mix(in oklab, var(--jl-primary) 14%, white);
+  color: var(--jl-primary);
+}
+
+.jl-screening-completed,
+.jl-video-ended {
+  background: var(--jl-muted);
+  color: var(--jl-muted-foreground);
+}
+
+.jl-screening-abandoned {
+  background: oklch(0.94 0.02 25);
+  color: oklch(0.45 0.14 25);
+}
+
+@keyframes jl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.jl-hiring .jl-card,
+.jl-hiring .jl-video-tile {
+  animation: jl-fade-up 280ms ease both;
+}

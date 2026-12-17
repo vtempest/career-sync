@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { AdminPanel, type Job, type JobInput } from "job-listings";
+import { Link } from "react-router";
+import { AdminPanel, type Job, type JobInput } from "jobs-portal";
 import {
   changeJobStatus,
   clearAdminToken,
@@ -78,27 +79,31 @@ export default function AdminPage() {
       <section className="demo-hero">
         <h1>Admin panel</h1>
         <p>
-          Manage draft and published roles. Changes persist in the Workers D1
-          database for this demo.
+          Manage draft and published roles. Open the hiring workspace for video
+          screening, live chat, and calendar setup.
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            clearAdminToken();
-            setToken(null);
-          }}
-          style={{
-            marginTop: "0.9rem",
-            border: "1px solid var(--line)",
-            background: "white",
-            borderRadius: "999px",
-            padding: "0.4rem 0.8rem",
-            cursor: "pointer",
-            fontWeight: 600,
-          }}
-        >
-          Sign out
-        </button>
+        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", marginTop: "0.9rem" }}>
+          <Link className="demo-link-btn" to="/hiring">
+            Open hiring workspace
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              clearAdminToken();
+              setToken(null);
+            }}
+            style={{
+              border: "1px solid var(--line)",
+              background: "white",
+              borderRadius: "999px",
+              padding: "0.4rem 0.8rem",
+              cursor: "pointer",
+              fontWeight: 600,
+            }}
+          >
+            Sign out
+          </button>
+        </div>
       </section>
 
       {loading ? <div className="demo-loading">Loading admin data…</div> : null}
@@ -108,6 +113,18 @@ export default function AdminPage() {
         <div className="demo-panel">
           <AdminPanel
             jobs={jobs}
+            hiringSlot={
+              <div className="jl-card" style={{ marginBottom: "0.25rem" }}>
+                <strong>Hiring features enabled</strong>
+                <p className="jl-meta" style={{ margin: "0.35rem 0 0.75rem" }}>
+                  Video screening, live video chat, and meeting calendar live under{" "}
+                  <Link to="/hiring">/hiring</Link>.
+                </p>
+                <Link className="jl-btn jl-btn-secondary" to="/hiring">
+                  Launch hiring workspace
+                </Link>
+              </div>
+            }
             onCreate={async (input: JobInput) => {
               await createJob(input);
               await refresh();

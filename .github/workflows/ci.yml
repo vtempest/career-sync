@@ -16,5 +16,6 @@ jobs:
           cache: npm
       - run: npm install
       - run: npm run build:package
-      - run: npm run typecheck -w job-listings
-      - run: npm run build -w job-listings-demo
+      - run: npm run test -w jobs-portal
+      - run: npm run typecheck -w jobs-portal
+      - run: npm run build -w jobs-portal-demo

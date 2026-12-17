@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "job-listings-demo",
+  "name": "jobs-portal-demo",
   "compatibility_date": "2026-12-13",
   "main": "./worker/index.ts",
   "upload_source_maps": true,

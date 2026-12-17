@@ -1,7 +1,7 @@
 {
-  "name": "job-listings",
-  "version": "0.1.0",
-  "description": "Generic React job listings UI with shadcn-style components and an admin panel",
+  "name": "jobs-portal",
+  "version": "0.2.0",
+  "description": "React jobs portal with listings, admin, video screening, live video chat, and interview calendar",
   "type": "module",
   "license": "MIT",
   "main": "./dist/index.cjs",
@@ -26,7 +26,8 @@
   "scripts": {
     "build": "tsup && cp src/styles.css dist/styles.css",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -48,20 +49,24 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "tsup": "^8.5.0",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
   },
   "keywords": [
     "jobs",
     "careers",
+    "jobs-portal",
     "job-listings",
     "react",
-    "shadcn",
-    "admin",
-    "hiring"
+    "hiring",
+    "video-screening",
+    "video-chat",
+    "interview-calendar",
+    "admin"
   ],
   "repository": {
     "type": "git",
     "url": "https://github.com/vtempest/career-sync.git",
-    "directory": "packages/job-listings"
+    "directory": "packages/jobs-portal"
   }
 }

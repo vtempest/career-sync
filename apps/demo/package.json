@@ -1,7 +1,7 @@
 {
-  "name": "job-listings-demo",
+  "name": "jobs-portal-demo",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "hono": "^4.9.9",
-    "job-listings": "*",
+    "jobs-portal": "*",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router": "^7.9.3"
