@@ -1,19 +1,20 @@
 {
-  "name": "job-listings-monorepo",
+  "name": "jobs-portal-monorepo",
   "private": true,
-  "version": "0.1.0",
-  "description": "Generic job listings React package with admin panel and Cloudflare Workers demo",
+  "version": "0.2.0",
+  "description": "jobs-portal React package with admin panel, Braintrust-style hiring tools, and Cloudflare Workers demo",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w job-listings && npm run build -w job-listings-demo",
-    "build:package": "npm run build -w job-listings",
-    "dev": "npm run build -w job-listings && npm run dev -w job-listings-demo",
-    "dev:demo": "npm run dev -w job-listings-demo",
-    "deploy:demo": "npm run deploy -w job-listings-demo",
-    "typecheck": "npm run typecheck -w job-listings && npm run typecheck -w job-listings-demo"
+    "build": "npm run build -w jobs-portal && npm run build -w jobs-portal-demo",
+    "build:package": "npm run build -w jobs-portal",
+    "dev": "npm run build -w jobs-portal && npm run dev -w jobs-portal-demo",
+    "dev:demo": "npm run dev -w jobs-portal-demo",
+    "deploy:demo": "npm run deploy -w jobs-portal-demo",
+    "typecheck": "npm run typecheck -w jobs-portal && npm run typecheck -w jobs-portal-demo",
+    "test": "npm run test -w jobs-portal"
   },
   "license": "MIT",
   "engines": {

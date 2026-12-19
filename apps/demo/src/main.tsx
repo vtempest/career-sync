@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import App from "./App";
 import "./index.css";
-import "job-listings/styles.css";
+import "jobs-portal/styles.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

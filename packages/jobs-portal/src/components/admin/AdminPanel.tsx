@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { AdminLabels, Job, JobInput } from "../../types";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -9,6 +9,8 @@ export interface AdminPanelProps {
   jobs: Job[];
   className?: string;
   labels?: AdminLabels;
+  /** Optional slot for hiring tools (screening / video / calendar). */
+  hiringSlot?: ReactNode;
   onCreate: (input: JobInput) => Promise<void> | void;
   onUpdate: (id: string, input: JobInput) => Promise<void> | void;
   onDelete: (id: string) => Promise<void> | void;
@@ -22,6 +24,7 @@ export function AdminPanel({
   jobs,
   className,
   labels,
+  hiringSlot,
   onCreate,
   onUpdate,
   onDelete,
@@ -68,32 +71,35 @@ export function AdminPanel({
         </div>
 
         {mode === "list" ? (
-          <JobsTable
-            jobs={sortedJobs}
-            editLabel={labels?.editLabel}
-            deleteLabel={labels?.deleteLabel}
-            publishLabel={labels?.publishLabel}
-            unpublishLabel={labels?.unpublishLabel}
-            onEdit={(job) => {
-              setEditing(job);
-              setMode("edit");
-            }}
-            onDelete={async (job) => {
-              if (
-                typeof window !== "undefined" &&
-                !window.confirm(`Delete “${job.title}”?`)
-              ) {
-                return;
-              }
-              await onDelete(job.id);
-            }}
-            onTogglePublish={async (job) => {
-              await onChangeStatus(
-                job.id,
-                job.status === "published" ? "draft" : "published",
-              );
-            }}
-          />
+          <>
+            {hiringSlot}
+            <JobsTable
+              jobs={sortedJobs}
+              editLabel={labels?.editLabel}
+              deleteLabel={labels?.deleteLabel}
+              publishLabel={labels?.publishLabel}
+              unpublishLabel={labels?.unpublishLabel}
+              onEdit={(job) => {
+                setEditing(job);
+                setMode("edit");
+              }}
+              onDelete={async (job) => {
+                if (
+                  typeof window !== "undefined" &&
+                  !window.confirm(`Delete “${job.title}”?`)
+                ) {
+                  return;
+                }
+                await onDelete(job.id);
+              }}
+              onTogglePublish={async (job) => {
+                await onChangeStatus(
+                  job.id,
+                  job.status === "published" ? "draft" : "published",
+                );
+              }}
+            />
+          </>
         ) : (
           <div className="jl-card">
             <h2 style={{ marginTop: 0 }}>

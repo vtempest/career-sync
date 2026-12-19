@@ -173,9 +173,72 @@ a {
   font-size: 0.9rem;
 }
 
+.demo-success {
+  margin: 0.75rem 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.65rem;
+  background: rgba(15, 122, 98, 0.12);
+  color: var(--moss-deep);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
 .demo-loading {
   padding: 2rem 0;
   color: color-mix(in oklab, var(--ink) 65%, transparent);
+}
+
+.demo-hiring-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.72);
+  animation: rise 480ms ease both;
+}
+
+.demo-hiring-banner p {
+  margin: 0.35rem 0 0;
+  max-width: 36rem;
+  color: color-mix(in oklab, var(--ink) 70%, transparent);
+  font-size: 0.95rem;
+}
+
+.demo-hiring-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.demo-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  background: var(--moss);
+  color: white;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.demo-link-btn:hover {
+  background: var(--moss-deep);
+}
+
+.demo-link-btn-secondary {
+  background: white;
+  color: var(--moss-deep);
+  border: 1px solid var(--line);
+}
+
+.demo-link-btn-secondary:hover {
+  background: var(--sand);
 }
 
 @keyframes rise {

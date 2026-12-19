@@ -1,6 +1,13 @@
-import type { Job, JobInput } from "job-listings";
+import type {
+  CalendarAvailabilitySlot,
+  InterviewMeeting,
+  Job,
+  JobInput,
+  ScreeningSession,
+  VideoChatSession,
+} from "jobs-portal";
 
-const ADMIN_TOKEN_KEY = "job-listings-admin-token";
+const ADMIN_TOKEN_KEY = "jobs-portal-admin-token";
 
 export function getAdminToken(): string | null {
   return localStorage.getItem(ADMIN_TOKEN_KEY);
@@ -101,4 +108,74 @@ export async function verifyAdminToken(token: string) {
     throw new Error("Invalid admin token");
   }
   setAdminToken(token);
+}
+
+export function createScreening(session: ScreeningSession) {
+  return request<ScreeningSession>(
+    "/api/hiring/screenings",
+    {
+      method: "POST",
+      body: JSON.stringify(session),
+    },
+    true,
+  );
+}
+
+export function updateScreening(session: ScreeningSession) {
+  return request<ScreeningSession>(`/api/hiring/screenings/${session.id}`, {
+    method: "PUT",
+    body: JSON.stringify(session),
+  });
+}
+
+export function getScreening(id: string) {
+  return request<ScreeningSession>(`/api/hiring/screenings/${id}`);
+}
+
+export function createVideoChat(session: VideoChatSession) {
+  return request<VideoChatSession>(
+    "/api/hiring/video-chats",
+    {
+      method: "POST",
+      body: JSON.stringify(session),
+    },
+    true,
+  );
+}
+
+export function updateVideoChat(session: VideoChatSession) {
+  return request<VideoChatSession>(`/api/hiring/video-chats/${session.id}`, {
+    method: "PUT",
+    body: JSON.stringify(session),
+  });
+}
+
+export function getVideoChat(id: string) {
+  return request<VideoChatSession>(`/api/hiring/video-chats/${id}`);
+}
+
+export function getAvailability() {
+  return request<CalendarAvailabilitySlot[]>("/api/hiring/availability");
+}
+
+export function saveAvailability(slots: CalendarAvailabilitySlot[]) {
+  return request<CalendarAvailabilitySlot[]>(
+    "/api/hiring/availability",
+    {
+      method: "PUT",
+      body: JSON.stringify({ slots }),
+    },
+    true,
+  );
+}
+
+export function listMeetings() {
+  return request<InterviewMeeting[]>("/api/hiring/meetings");
+}
+
+export function bookMeeting(meeting: InterviewMeeting) {
+  return request<InterviewMeeting>("/api/hiring/meetings", {
+    method: "POST",
+    body: JSON.stringify(meeting),
+  });
 }

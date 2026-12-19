@@ -4,7 +4,7 @@ import type {
   JobInput,
   JobStatus,
   WorkplaceType,
-} from "job-listings";
+} from "jobs-portal";
 
 export type { EmploymentType, Job, JobInput, JobStatus, WorkplaceType };
 
